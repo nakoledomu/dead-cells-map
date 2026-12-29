@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dead Cells — Base Game Biome Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Nord Polar Night */
+            --nord0: #2e3440;
+            --nord1: #3b4252;
+            --nord2: #434c5e;
+            --nord3: #4c566a;
+
+            /* Nord Snow Storm */
+            --nord4: #d8dee9;
+            --nord5: #e5e9f0;
+            --nord6: #eceff4;
+
+            /* Nord Frost */
+            --nord7: #8fbcbb;
+            --nord8: #88c0d0;
+            --nord9: #81a1c1;
+            --nord10: #5e81ac;
+
+            /* Nord Aurora */
+            --nord11: #bf616a;
+            --nord12: #d08770;
+            --nord13: #ebcb8b;
+            --nord14: #a3be8c;
+            --nord15: #b48ead;
+
+            /* Semantic Aliases */
+            --text-muted: #9aa5b8;
+            --bg-canvas: var(--nord0);
+            --bg-surface: var(--nord1);
+            --bg-elevated: var(--nord2);
+            --border-subtle: var(--nord3);
+
+            --color-incoming: var(--nord14);
+            --color-outgoing: var(--nord8);
+            --color-rune: var(--nord9);
+            --color-optional: var(--nord13);
+            --color-locked: var(--nord12);
+            --color-boss: var(--nord11);
+            --color-endgame: var(--nord15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--bg-canvas);
+            color: var(--nord5);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--nord0);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--nord3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5b677e;
+        }
+
+        /* App Shell */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Top Control Bar */
+        .top-bar {
+            flex-shrink: 0;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 20px;
+            z-index: 30;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--nord6);
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--nord0);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .group-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--nord8);
+            padding: 0 8px 0 9px;
+            user-select: none;
+        }
+
+        .ctrl-btn {
+            appearance: none;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--nord4);
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 4px 9px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .ctrl-btn:hover {
+            background-color: var(--nord1);
+            color: var(--nord6);
+        }
+
+        .ctrl-btn.active {
+            background-color: var(--nord2);
+            color: var(--nord6);
+            border-color: var(--nord8);
+            font-weight: 600;
+        }
+
+        .ctrl-btn.rune-btn.active {
+            border-color: var(--nord9);
+            color: var(--nord6);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Scrollable Map Viewport */
+        .map-viewport {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(rgba(76, 86, 106, 0.35) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        .graph-stage {
+            position: relative;
+            width: 2420px;
+            height: 670px;
+            margin: 0 auto;
+        }
+
+        /* Stage Column Headers (No uppercase!) */
+        .stage-header {
+            position: absolute;
+            top: 22px;
+            border-bottom: 1px solid var(--nord2);
+            padding-bottom: 6px;
+            pointer-events: none;
+        }
+
+        .stage-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--nord6);
+        }
+
+        .stage-sub {
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        /* SVG Edges */
+        #edgesSvg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .edge-path {
+            fill: none;
+            transition: stroke 0.2s ease, opacity 0.2s ease, stroke-width 0.2s ease;
+        }
+
+        .edge-locked {
+            stroke-dasharray: 5 4;
+        }
+
+        .edge-dimmed {
+            opacity: 0.16;
+        }
+
+        .edge-badge {
+            transition: opacity 0.2s ease;
+        }
+
+        .edge-badge.edge-dimmed {
+            opacity: 0.14;
+        }
+
+        /* Biome Nodes */
+        #nodesLayer {
+            position: absolute;
+            inset: 0;
+        }
+
+        .biome-node {
+            position: absolute;
+            width: 162px;
+            height: 70px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--nord9);
+            border-radius: 6px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease;
+        }
+
+        .biome-node:hover {
+            background-color: var(--bg-elevated);
+            border-color: var(--nord8);
+        }
+
+        .biome-node.type-standard {
+            border-left-color: var(--nord9);
+        }
+
+        .biome-node.type-optional {
+            border-left-color: var(--color-optional);
+        }
+
+        .biome-node.type-boss {
+            border-left-color: var(--color-boss);
+        }
+
+        .biome-node.type-endgame {
+            border-left-color: var(--color-endgame);
+        }
+
+        .biome-node.selected {
+            background-color: var(--nord2);
+            border-color: var(--nord6);
+            border-left-color: var(--nord6);
+            z-index: 15;
+        }
+
+        .biome-node.incoming {
+            border-color: var(--color-incoming);
+            border-left-color: var(--color-incoming);
+            z-index: 12;
+        }
+
+        .biome-node.outgoing {
+            border-color: var(--color-outgoing);
+            border-left-color: var(--color-outgoing);
+            z-index: 12;
+        }
+
+        .biome-node.dimmed {
+            opacity: 0.28;
+        }
+
+        .biome-node.locked-node {
+            opacity: 0.5;
+            border-style: dashed;
+        }
+
+        .node-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .node-type-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--nord9);
+        }
+
+        .biome-node.type-optional .node-type-label {
+            color: var(--color-optional);
+        }
+
+        .biome-node.type-boss .node-type-label {
+            color: var(--color-boss);
+        }
+
+        .biome-node.type-endgame .node-type-label {
+            color: var(--color-endgame);
+        }
+
+        .node-req-tag {
+            font-size: 0.64rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--nord4);
+            background-color: var(--nord0);
+            border: 1px solid var(--border-subtle);
+            border-radius: 3px;
+            padding: 1px 5px;
+        }
+
+        .node-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.22;
+            color: var(--nord5);
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Subtle Bottom-Left Legend (Sentence case) */
+        .legend {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 8px 13px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            z-index: 25;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--nord4);
+        }
+
+        .swatch-line {
+            width: 15px;
+            height: 2px;
+            border-radius: 1px;
+            display: inline-block;
+        }
+
+        .swatch-line.dashed {
+            border-top: 2px dashed var(--color-locked);
+            background: transparent;
+            height: 0;
+        }
+
+        .swatch-bar {
+            width: 4px;
+            height: 12px;
+            border-radius: 1px;
+            display: inline-block;
+        }
+
+        /* Right-hand Inspector Drawer */
+        .inspector {
+            width: 340px;
+            flex-shrink: 0;
+            background-color: var(--bg-surface);
+            border-left: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            z-index: 28;
+            transition: transform 0.2s ease;
+        }
+
+        .inspector-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--nord2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .inspector-header-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--nord6);
+        }
+
+        .reset-btn {
+            appearance: none;
+            background-color: var(--nord0);
+            border: 1px solid var(--border-subtle);
+            color: var(--nord4);
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .reset-btn:hover {
+            color: var(--nord6);
+            border-color: var(--nord8);
+            background-color: var(--nord2);
+        }
+
+        .inspector-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .biome-title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+            color: var(--nord4);
+            background-color: var(--nord0);
+        }
+
+        .badge.standard {
+            color: var(--nord9);
+            border-color: rgba(129, 161, 193, 0.5);
+        }
+
+        .badge.optional {
+            color: var(--color-optional);
+            border-color: rgba(235, 203, 139, 0.5);
+        }
+
+        .badge.boss {
+            color: var(--color-boss);
+            border-color: rgba(191, 97, 106, 0.55);
+        }
+
+        .badge.endgame {
+            color: var(--color-endgame);
+            border-color: rgba(180, 142, 173, 0.55);
+        }
+
+        .biome-heading {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--nord6);
+            line-height: 1.25;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stat-cell {
+            background-color: var(--nord0);
+            border: 1px solid var(--nord2);
+            border-radius: 5px;
+            padding: 9px 11px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .stat-val {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--nord6);
+            margin-top: 2px;
+        }
+
+        .section-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .section-heading {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--nord8);
+        }
+
+        .section-heading.incoming-title {
+            color: var(--color-incoming);
+        }
+
+        .section-heading.outgoing-title {
+            color: var(--color-outgoing);
+        }
+
+        .body-copy {
+            font-size: 0.8rem;
+            line-height: 1.52;
+            color: var(--nord4);
+        }
+
+        .bc-note-box {
+            background-color: var(--nord0);
+            border: 1px solid var(--nord2);
+            border-left: 3px solid var(--nord8);
+            border-radius: 5px;
+            padding: 10px 12px;
+        }
+
+        .bc-note-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--nord8);
+            margin-bottom: 3px;
+        }
+
+        .exit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .exit-link {
+            appearance: none;
+            width: 100%;
+            text-align: left;
+            background-color: var(--nord0);
+            border: 1px solid var(--border-subtle);
+            border-radius: 5px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .exit-link:hover {
+            border-color: var(--nord8);
+            background-color: var(--nord2);
+        }
+
+        .exit-link.locked {
+            border-style: dashed;
+            border-color: var(--color-locked);
+        }
+
+        .exit-name {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--nord5);
+        }
+
+        .exit-req {
+            font-size: 0.68rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--nord9);
+            white-space: nowrap;
+        }
+
+        .exit-req.locked-text {
+            color: var(--color-locked);
+        }
+
+        .empty-state {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .empty-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--nord6);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 960px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .inspector {
+                width: 100%;
+                height: 38vh;
+                min-height: 230px;
+                border-left: none;
+                border-top: 1px solid var(--border-subtle);
+            }
+            .legend {
+                bottom: calc(38vh + 10px);
+                left: 10px;
+                padding: 6px 10px;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Minimalist Nord Header -->
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-title">Dead Cells — Base Game Biome Map</div>
+                <div class="brand-subtitle">Interactive progression guide · Base game only · Click any biome to inspect connections</div>
+            </div>
+
+            <div class="controls">
+                <!-- Boss Cell Selector (0 BC - 5 BC) -->
+                <div class="control-group" role="group" aria-label="Boss Cell Difficulty">
+                    <span class="group-label">Difficulty</span>
+                    <button class="ctrl-btn bc-btn active" data-bc="0">0 BC</button>
+                    <button class="ctrl-btn bc-btn" data-bc="1">1 BC</button>
+                    <button class="ctrl-btn bc-btn" data-bc="2">2 BC</button>
+                    <button class="ctrl-btn bc-btn" data-bc="3">3 BC</button>
+                    <button class="ctrl-btn bc-btn" data-bc="4">4 BC</button>
+                    <button class="ctrl-btn bc-btn" data-bc="5">5 BC</button>
+                </div>
+
+                <!-- Rune Filter Buttons -->
+                <div class="control-group" role="group" aria-label="Rune Filter">
+                    <span class="group-label">Rune</span>
+                    <button class="ctrl-btn rune-all-btn active" data-rune="all" aria-pressed="true">All</button>
+                    <button class="ctrl-btn rune-btn active" data-rune="Normal" aria-pressed="true">Normal</button>
+                    <button class="ctrl-btn rune-btn active" data-rune="Vine" aria-pressed="true">Vine</button>
+                    <button class="ctrl-btn rune-btn active" data-rune="Teleportation" aria-pressed="true">Teleportation</button>
+                    <button class="ctrl-btn rune-btn active" data-rune="Ram" aria-pressed="true">Ram</button>
+                    <button class="ctrl-btn rune-btn active" data-rune="Spider" aria-pressed="true">Spider</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Scrollable Graph Canvas -->
+            <main class="map-viewport" id="mapViewport">
+                <div class="graph-stage" id="graphStage">
+                    <div id="stageHeaders"></div>
+                    <svg id="edgesSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+                    <div id="nodesLayer"></div>
+                </div>
+            </main>
+
+            <!-- Subtle Bottom-Left Legend (Sentence case) -->
+            <div class="legend" aria-label="Map Legend">
+                <div class="legend-item"><span class="swatch-line" style="background: var(--color-incoming);"></span> Incoming</div>
+                <div class="legend-item"><span class="swatch-line" style="background: var(--color-outgoing);"></span> Outgoing</div>
+                <div class="legend-item"><span class="swatch-line dashed"></span> BC locked</div>
+                <div class="legend-item"><span class="swatch-bar" style="background: var(--nord9);"></span> Standard</div>
+                <div class="legend-item"><span class="swatch-bar" style="background: var(--color-optional);"></span> Optional</div>
+                <div class="legend-item"><span class="swatch-bar" style="background: var(--color-boss);"></span> Boss</div>
+                <div class="legend-item"><span class="swatch-bar" style="background: var(--color-endgame);"></span> Endgame</div>
+            </div>
+
+            <!-- Right-Hand Inspector Drawer -->
+            <aside class="inspector" aria-label="Biome Inspector">
+                <div class="inspector-header">
+                    <span class="inspector-header-title">Biome details</span>
+                    <button id="resetSelectionBtn" class="reset-btn">Reset selection</button>
+                </div>
+                <div class="inspector-body" id="inspectorBody">
+                    <!-- Populated via JS -->
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const NODE_W = 162;
+            const NODE_H = 70;
+
+            const STAGES = [
+                { id: 1,   label: 'Stage 1',    sub: 'Start',             x: 30 },
+                { id: 2,   label: 'Stage 2',    sub: 'Early',             x: 228 },
+                { id: 2.5, label: 'Stage 2.5',  sub: 'Optional',          x: 426 },
+                { id: 3,   label: 'Stage 3',    sub: 'Mid',               x: 624 },
+                { id: 3.5, label: 'Stage 3.5',  sub: 'Boss 1',            x: 822 },
+                { id: 4,   label: 'Stage 4',    sub: 'Mid-late',          x: 1020 },
+                { id: 5,   label: 'Stage 5',    sub: 'Late',              x: 1218 },
+                { id: 5.5, label: 'Stage 5.5',  sub: 'Boss 2',            x: 1416 },
+                { id: 6,   label: 'Stage 6',    sub: 'Castle',            x: 1614 },
+                { id: 6.5, label: 'Stage 6.5',  sub: 'Boss 3',            x: 1812 },
+                { id: 7,   label: '5 BC',       sub: 'Astrolab',          x: 2010 },
+                { id: 8,   label: '5 BC',       sub: 'Observatory',       x: 2208 }
+            ];
+
+            const BIOMES = [
+                // Stage 1
+                {
+                    id: 'prisoners_quarters',
+                    name: "Prisoners' Quarters",
+                    stage: 'Stage 1',
+                    type: 'standard',
+                    x: 30, y: 290,
+                    req: null,
+                    powerScrolls: '2',
+                    dualScrolls: '0',
+                    cursedChests: 'None',
+                    rifts: '20% chance',
+                    summary: 'Starting biome of every run. Houses the Scribe, starting gear selection (tubes unlock at 1+ BC), and exits to Promenade or Toxic Sewers.',
+                    hazards: 'Zombies, Undead Archers, Shieldbearers.',
+                    runeNotes: 'No rune required to start. Returning here with the Vine Rune unlocks Toxic Sewers.',
+                    bcNotes: {
+                        0: 'Standard starting gear and full health fountain refills.',
+                        1: 'Introduces Knife Throwers and unlocks starting recycling tubes.',
+                        2: 'Fountain refills become limited after the first few biomes.',
+                        3: 'Rampagers appear; healing refills are strictly rationed.',
+                        4: 'Enemies teleport when alerted to your presence.',
+                        5: 'Malaise mechanic becomes active throughout the run.'
+                    }
+                },
+
+                // Stage 2
+                {
+                    id: 'promenade',
+                    name: 'Promenade of the Condemned',
+                    stage: 'Stage 2',
+                    type: 'standard',
+                    x: 228, y: 170,
+                    req: null,
+                    powerScrolls: '2',
+                    dualScrolls: '1',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Wide, flat castle battlements. Defeat the Undead Archer Elite here to permanently unlock the Vine Rune.',
+                    hazards: 'Protectors (shield nearby enemies), Runners, Bombardiers.',
+                    runeNotes: 'Grants Vine Rune. Exit to Prison Depths needs Spider Rune; Ossuary needs Teleportation Rune.',
+                    bcNotes: {
+                        0: 'Direct exit to Ramparts; ideal for learning basic combat.',
+                        1: 'Higher elite frequency and tighter combat pacing.',
+                        2: 'Balanced early dual-scroll yield.',
+                        3: 'Inquisitors fire projectiles directly through terrain.',
+                        4: 'Teleporting Protectors can quickly shield dense packs.',
+                        5: 'Clear quickly to keep Malaise under control.'
+                    }
+                },
+                {
+                    id: 'toxic_sewers',
+                    name: 'Toxic Sewers',
+                    stage: 'Stage 2',
+                    type: 'standard',
+                    x: 228, y: 410,
+                    req: 'Vine',
+                    powerScrolls: '2',
+                    dualScrolls: '1',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Vertical poison maze. Home to the Teleportation Rune inside the trapped elite room.',
+                    hazards: 'Poison pools, Scorpions, Kamikaze Bats, Disgusting Worms.',
+                    runeNotes: 'Requires Vine Rune. Grants Teleportation Rune. Exit to Corrupted Prison needs Spider Rune; Ancient Sewers needs Ram Rune.',
+                    bcNotes: {
+                        0: 'Requires the Vine Rune obtained in Promenade.',
+                        1: 'More enemies cluster around poison trenches.',
+                        2: 'Strong scroll fragment yield compared to Promenade.',
+                        3: 'Buzzcutters and Rampagers patrol tight corridors.',
+                        4: 'Popular high-BC route for optimal scroll scaling.',
+                        5: 'High enemy density makes Malaise management easier if fast.'
+                    }
+                },
+
+                // Stage 2.5 (Optional)
+                {
+                    id: 'prison_depths',
+                    name: 'Prison Depths',
+                    stage: 'Stage 2.5',
+                    type: 'optional',
+                    x: 426, y: 110,
+                    req: 'Spider',
+                    powerScrolls: '0',
+                    dualScrolls: '0',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Short optional detour entered from Promenade using the Spider Rune. Guarantees a Cursed Chest near the entrance for +1 Scroll.',
+                    hazards: 'Slashers, Hammerers, Lacerators. Curse requires 10 kills without taking damage.',
+                    runeNotes: 'Requires Spider Rune to enter from Promenade.',
+                    bcNotes: {
+                        0: 'Exits strictly to Ossuary.',
+                        1: 'Unlocks the 1+ BC door leading straight to Ancient Sewers.',
+                        2: 'High-value early power spike if clearing curses cleanly.',
+                        3: 'Cramped rooms with heavy elite spawns.',
+                        4: 'Extra scroll strongly boosts mid-game DPS.',
+                        5: 'One of the most rewarding optional stops on 5 BC.'
+                    }
+                },
+                {
+                    id: 'corrupted_prison',
+                    name: 'Corrupted Prison',
+                    stage: 'Stage 2.5',
+                    type: 'optional',
+                    x: 426, y: 470,
+                    req: 'Spider',
+                    powerScrolls: '0',
+                    dualScrolls: '0',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Short optional detour entered from Toxic Sewers using the Spider Rune. Guarantees a Cursed Chest near the entrance.',
+                    hazards: 'Protectors, Inquisitors, Slammers. Narrow vertical shafts.',
+                    runeNotes: 'Requires Spider Rune to enter from Toxic Sewers.',
+                    bcNotes: {
+                        0: 'Exits directly to Ancient Sewers.',
+                        1: 'Slammers deal heavy burst damage in tight shafts.',
+                        2: 'Standard detour for players running the Sewers route.',
+                        3: 'Protectors frequently shield lethal packs.',
+                        4: 'Take your time while cursed to avoid stray projectiles.',
+                        5: 'High scroll return before Stage 3.'
+                    }
+                },
+
+                // Stage 3
+                {
+                    id: 'ramparts',
+                    name: 'Ramparts',
+                    stage: 'Stage 3',
+                    type: 'standard',
+                    x: 624, y: 140,
+                    req: null,
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'High tower rooftops and bottomless pits. Generally the most approachable Stage 3 biome.',
+                    hazards: 'Bottomless pits (damage on fall), Inquisitors, Sweepers, Buzzcutters.',
+                    runeNotes: 'No rune required to enter from Promenade or Toxic Sewers.',
+                    bcNotes: {
+                        0: 'Exits exclusively to Black Bridge (The Concierge).',
+                        1: 'Higher frequency of aerial enemies and Knife Throwers.',
+                        2: 'Predictable layout suitable for survival runs.',
+                        3: 'Unlocks the 3+ BC door directly to Insufferable Crypt.',
+                        4: 'Safer than Ossuary or Ancient Sewers when low on health.',
+                        5: 'Fewer scroll fragments than Ancient Sewers.'
+                    }
+                },
+                {
+                    id: 'ossuary',
+                    name: 'Ossuary',
+                    stage: 'Stage 3',
+                    type: 'standard',
+                    x: 624, y: 290,
+                    req: 'Telep.',
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Large gothic crypt with a guaranteed food shop. Defeat the Slasher Elite here to permanently unlock the Ram Rune.',
+                    hazards: 'Shockers, Slashers, Thornies (reflect melee from behind), Spikers.',
+                    runeNotes: 'Entered from Promenade (Teleportation Rune) or Prison Depths. Grants Ram Rune.',
+                    bcNotes: {
+                        0: 'Exits strictly to Black Bridge.',
+                        1: 'Guaranteed food shop helps sustain early runs.',
+                        2: 'High threat from Shockers and Thornies.',
+                        3: 'Solid fragment payout heading into The Concierge.',
+                        4: 'Good alternative to Ancient Sewers for food recovery.',
+                        5: 'Watch Malaise spikes during long crypt wings.'
+                    }
+                },
+                {
+                    id: 'ancient_sewers',
+                    name: 'Ancient Sewers',
+                    stage: 'Stage 3',
+                    type: 'standard',
+                    x: 624, y: 440,
+                    req: 'Ram',
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Deep sewer network leading exclusively to Conjunctivius.',
+                    hazards: 'Poison pools, Impalers, Spikers, Disgusting Worms, Scorpions.',
+                    runeNotes: 'Entered from Toxic Sewers (Ram Rune), Corrupted Prison, or Prison Depths (1+ BC).',
+                    bcNotes: {
+                        0: 'Requires Ram Rune via Toxic Sewers, or Corrupted Prison.',
+                        1: 'Now also accessible from Prison Depths behind the 1 BC door.',
+                        2: 'Highest scroll fragment yield of the Stage 3 base biomes.',
+                        3: 'Dense ground hazards punish careless ground-pounds.',
+                        4: 'Top-tier scaling biome for 4 BC runs.',
+                        5: 'Premier route for maximizing stats on 5 BC.'
+                    }
+                },
+
+                // Stage 3.5 (Boss 1)
+                {
+                    id: 'black_bridge',
+                    name: 'Black Bridge',
+                    stage: 'Stage 3.5',
+                    type: 'boss',
+                    x: 822, y: 195,
+                    req: null,
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'Boss arena: The Concierge. Open flat bridge with clear, well-telegraphed attack patterns.',
+                    hazards: 'Leaping slam, ground flame wave, damaging red aura shield.',
+                    runeNotes: 'Exit to Slumbering Sanctuary requires the Spider Rune.',
+                    bcNotes: {
+                        0: 'Ideal first boss to practice parry and roll timing.',
+                        1: 'Faster recovery between attacks.',
+                        2: 'Flame wave travels noticeably faster.',
+                        3: 'High contact damage from the red aura shield.',
+                        4: 'Drops Legendary gear and Boss 1 scroll fragments.',
+                        5: 'Cleanest Boss 1 fight to preserve flasks for late game.'
+                    }
+                },
+                {
+                    id: 'insufferable_crypt',
+                    name: 'Insufferable Crypt',
+                    stage: 'Stage 3.5',
+                    type: 'boss',
+                    x: 822, y: 395,
+                    req: null,
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'Boss arena: Conjunctivius. Multi-phase floating eye boss alternating with sweeping tentacle phases.',
+                    hazards: 'Poison bullet-hell barrages, dashing charges, aggressive Tentacles.',
+                    runeNotes: 'Exit to Graveyard requires the Spider Rune.',
+                    bcNotes: {
+                        0: 'Shields and deployable turrets simplify Tentacle phases.',
+                        1: 'Slightly longer projectile barrage phases.',
+                        2: 'Remaining tentacles speed up sharply after each kill.',
+                        3: 'Also reachable directly from Ramparts via the 3 BC door.',
+                        4: 'Drops more scroll fragments than The Concierge.',
+                        5: 'High fragment reward fuels optimal 5 BC builds.'
+                    }
+                },
+
+                // Stage 4
+                {
+                    id: 'stilt_village',
+                    name: 'Stilt Village',
+                    stage: 'Stage 4',
+                    type: 'standard',
+                    x: 1020, y: 150,
+                    req: null,
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Flooded coastal town requiring two Village Keys to advance. Includes a guaranteed food shop.',
+                    hazards: 'Pirate Captains (explosive cannonballs), Purulent Zombies, Kamikaze Bats.',
+                    runeNotes: 'Exit to Forgotten Sepulcher requires the Teleportation Rune.',
+                    bcNotes: {
+                        0: 'Indoor rooms offer calm pockets to reset between fights.',
+                        1: 'Extra Pirate Captains guard narrow walkways.',
+                        2: 'Consistent mid-late biome with reliable food shop.',
+                        3: 'Cannonballs hit hard—parrying works reliably.',
+                        4: 'Exits to Clock Tower or Forgotten Sepulcher.',
+                        5: 'Manage Malaise carefully through multi-story houses.'
+                    }
+                },
+                {
+                    id: 'slumbering_sanctuary',
+                    name: 'Slumbering Sanctuary',
+                    stage: 'Stage 4',
+                    type: 'standard',
+                    x: 1020, y: 290,
+                    req: 'Spider',
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Ancient temple where flipping a switch awakens stone statues. Defeat the elite here to permanently unlock the Spider Rune.',
+                    hazards: 'Golems (teleport you back to them), Protectors, Maskers, Casters.',
+                    runeNotes: 'Entered from Black Bridge (Spider Rune) or Insufferable Crypt. Grants Spider Rune.',
+                    bcNotes: {
+                        0: 'Commit to fights against Golems—running away gets you pulled back.',
+                        1: 'Higher intensity after flipping the awakening switch.',
+                        2: 'Strong scroll fragment density.',
+                        3: 'Very demanding corridors with shielded Golems.',
+                        4: 'High-risk, high-reward Stage 4 biome.',
+                        5: 'Great fragment yield if your build bursts elites quickly.'
+                    }
+                },
+                {
+                    id: 'graveyard',
+                    name: 'Graveyard',
+                    stage: 'Stage 4',
+                    type: 'standard',
+                    x: 1020, y: 430,
+                    req: 'Spider',
+                    powerScrolls: '3',
+                    dualScrolls: '2',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Surface cemetery above dark subterranean tunnels. Houses the guaranteed food shop and the Cavern entrance behind a Cavern Key door.',
+                    hazards: 'Sweepers, Maskers, Bombardiers, Corpulent Zombies underground.',
+                    runeNotes: 'Entered from Insufferable Crypt (Spider Rune). Use the Cavern Key to access Cavern.',
+                    bcNotes: {
+                        0: 'Open surface offers generous room to kite and recover.',
+                        1: 'Underground crypts unlock the Cavern entrance (requires Cavern Key).',
+                        2: 'Reliable food shop makes it a favorite mid-game stabilizer.',
+                        3: 'Higher elite density near the crypt key rooms.',
+                        4: 'Top choice for routing into Cavern and Guardian’s Haven.',
+                        5: 'High scroll fragment yield before late game.'
+                    }
+                },
+
+                // Stage 5
+                {
+                    id: 'clock_tower',
+                    name: 'Clock Tower',
+                    stage: 'Stage 5',
+                    type: 'standard',
+                    x: 1218, y: 150,
+                    req: null,
+                    powerScrolls: '4',
+                    dualScrolls: '2',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Vertical interlocking towers and bridges. Contains the secret Bell Tower Key puzzle.',
+                    hazards: 'Cannibals (fast leaping attacks), Bombardiers, wall spikes.',
+                    runeNotes: 'No rune required to enter from Stilt Village or Slumbering Sanctuary.',
+                    bcNotes: {
+                        0: 'Forgiving pace without the Darkness mechanic.',
+                        1: 'Watch for bouncing bombs on narrow staircases.',
+                        2: 'Consistent layout for high-BC progression.',
+                        3: 'Cannibals inflict heavy burst damage.',
+                        4: 'Exits exclusively to the Clock Room.',
+                        5: 'Safe but slightly lower scroll fragments than Cavern.'
+                    }
+                },
+                {
+                    id: 'forgotten_sepulcher',
+                    name: 'Forgotten Sepulcher',
+                    stage: 'Stage 5',
+                    type: 'standard',
+                    x: 1218, y: 290,
+                    req: 'Telep.',
+                    powerScrolls: '4',
+                    dualScrolls: '2',
+                    cursedChests: '1 guaranteed',
+                    rifts: '20% chance',
+                    summary: 'Deep catacomb governed by Darkness—stay near lanterns or carry the Night Light skill to prevent damage over time.',
+                    hazards: 'Darkness drains HP in shadow; Dark Trackers, Fat Mummies, Corpulent Zombies.',
+                    runeNotes: 'Entered from Stilt Village (Teleportation Rune), Slumbering Sanctuary, or Graveyard.',
+                    bcNotes: {
+                        0: 'Exits exclusively to the Clock Room.',
+                        1: 'Dark Trackers teleport behind you constantly.',
+                        2: 'Unlocks the 2+ BC door directly to Guardian’s Haven (The Giant).',
+                        3: 'Getting caught in shadow without a lantern is lethal.',
+                        4: 'High scroll payout rewards fast clearing.',
+                        5: 'Excellent synergy with high-speed Malaise clearing.'
+                    }
+                },
+                {
+                    id: 'cavern',
+                    name: 'Cavern',
+                    stage: 'Stage 5',
+                    type: 'standard',
+                    x: 1218, y: 430,
+                    req: 'Key',
+                    powerScrolls: '4',
+                    dualScrolls: '2',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Massive lava-lit subterranean chasm containing the highest base-game gear level and scroll fragments. Entered from Graveyard via the Cavern Key.',
+                    hazards: 'Ground Shakers, Slammers, Arbiters, Demons, lava pits.',
+                    runeNotes: 'Requires the Cavern Key (obtained in the base game) to open the Graveyard entrance.',
+                    bcNotes: {
+                        0: 'Highest-tier weapon level drops in the base game.',
+                        1: 'Unlockable route to Guardian’s Haven (The Giant).',
+                        2: 'Arbiters fire multi-directional explosive crystals.',
+                        3: 'Ground Shakers heavily punish standing directly in front of them.',
+                        4: 'Premier late-game biome for maximizing build power.',
+                        5: 'Highest scroll fragment count and XII-level gear drops.'
+                    }
+                },
+
+                // Stage 5.5 (Boss 2)
+                {
+                    id: 'clock_room',
+                    name: 'Clock Room',
+                    stage: 'Stage 5.5',
+                    type: 'boss',
+                    x: 1416, y: 210,
+                    req: null,
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'Boss arena: The Time Keeper. Fast, relentless duel featuring falling swords and grappling hooks.',
+                    hazards: 'Shuriken volleys, Lightspeed dash, Grappling hook, Phase 2 falling swords.',
+                    runeNotes: 'Exits exclusively to High Peak Castle.',
+                    bcNotes: {
+                        0: 'Stay mobile horizontally to dodge falling swords.',
+                        1: 'Higher frequency of shuriken fans.',
+                        2: 'Hook into dash punishes careless healing.',
+                        3: 'Low HP pool allows burst builds to end the fight quickly.',
+                        4: 'Parrying shurikens deals strong burst damage back.',
+                        5: 'Clean fight to carry momentum into High Peak Castle.'
+                    }
+                },
+                {
+                    id: 'guardians_haven',
+                    name: "Guardian's Haven",
+                    stage: 'Stage 5.5',
+                    type: 'boss',
+                    x: 1416, y: 390,
+                    req: null,
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'Boss arena: The Giant. Towering skeletal colossus floating over lava with destructible hands and an exposed eye.',
+                    hazards: 'Sweeping fist slams, laser beams, falling crystals, crystal barrages.',
+                    runeNotes: 'Entered from Cavern, or from Forgotten Sepulcher at 2+ BC.',
+                    bcNotes: {
+                        0: 'Focus damage on one hand to expose the eye quickly.',
+                        1: 'Drops strong late-game Legendary items.',
+                        2: 'Unlocks the 2+ BC shortcut straight to Throne Room (skipping High Peak Castle).',
+                        3: 'Faster laser sweeps and crystal rain.',
+                        4: 'More scroll fragments than The Time Keeper.',
+                        5: 'Defeating The Giant on 4 BC awards the 5th Boss Stem Cell.'
+                    }
+                },
+
+                // Stage 6
+                {
+                    id: 'high_peak_castle',
+                    name: 'High Peak Castle',
+                    stage: 'Stage 6',
+                    type: 'standard',
+                    x: 1614, y: 210,
+                    req: null,
+                    powerScrolls: '2',
+                    dualScrolls: '2',
+                    cursedChests: '10% chance',
+                    rifts: '20% chance',
+                    summary: 'Grand royal fortress before the final boss. Collect 2 color-coded Castle Keys from elite-guarded wings.',
+                    hazards: 'Royal Guards, Lancers (strike through walls), Spinners, Tornadoes.',
+                    runeNotes: 'No rune required. Exits exclusively to Throne Room.',
+                    bcNotes: {
+                        0: 'Final chance to roll affixes and visit a food shop.',
+                        1: 'Royal Guard shockwaves have wide horizontal hitboxes.',
+                        2: 'Elite fights guarding the keys are demanding.',
+                        3: 'Verify weapon synergies before the Throne Room.',
+                        4: 'Consider whether skipping via Guardian’s Haven is worth the lost scrolls.',
+                        5: 'High-value extra scrolls and shop before Hand of the King.'
+                    }
+                },
+
+                // Stage 6.5 (Boss 3)
+                {
+                    id: 'throne_room',
+                    name: 'Throne Room',
+                    stage: 'Stage 6.5',
+                    type: 'boss',
+                    x: 1812, y: 290,
+                    req: null,
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'Boss arena: The Hand of the King. Multi-phase battle flanked by deep spike pits.',
+                    hazards: '3-hit lance combo, Telluric Shock slam, Banner summons, Grenade barrage, Charge knockback.',
+                    runeNotes: 'On 5 BC, use the Homunculus Rune on the door behind the fountain to enter Astrolab.',
+                    bcNotes: {
+                        0: 'First victory unlocks the Homunculus Rune and 1 BC.',
+                        1: 'Victory awards the 2nd Boss Stem Cell.',
+                        2: 'Victory awards the 3rd Boss Stem Cell.',
+                        3: 'Victory awards the 4th Boss Stem Cell.',
+                        4: 'Note: The 5th Boss Stem Cell drops from The Giant, not Hand of the King.',
+                        5: 'Unlocks the 5 BC door leading to Astrolab.'
+                    }
+                },
+
+                // 5 BC Endgame
+                {
+                    id: 'astrolab',
+                    name: 'Astrolab',
+                    stage: '5 BC Endgame',
+                    type: 'endgame',
+                    x: 2010, y: 290,
+                    req: '5 BC',
+                    powerScrolls: '2',
+                    dualScrolls: '1',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: '5 BC true endgame biome suspended above the clouds. Vertical climb filled with the hardest base-game enemies.',
+                    hazards: 'Librarians (overhead laser beams), Defenders, Failed Experiments, Magisters.',
+                    runeNotes: 'Accessible strictly on 5 BC after defeating The Hand of the King.',
+                    bcNotes: {
+                        0: 'Locked until 5 Boss Stem Cells are active.',
+                        1: 'Locked until 5 Boss Stem Cells are active.',
+                        2: 'Locked until 5 Boss Stem Cells are active.',
+                        3: 'Locked until 5 Boss Stem Cells are active.',
+                        4: 'Locked until 5 Boss Stem Cells are active.',
+                        5: 'Final biome before the Observatory. Stay under the ceiling against Librarians.'
+                    }
+                },
+                {
+                    id: 'observatory',
+                    name: 'Observatory',
+                    stage: '5 BC Endgame',
+                    type: 'endgame',
+                    x: 2208, y: 290,
+                    req: '5 BC',
+                    powerScrolls: '—',
+                    dualScrolls: '—',
+                    cursedChests: 'None',
+                    rifts: 'None',
+                    summary: 'True final boss arena: The Collector. Multi-stage duel across towering astrolabe chambers.',
+                    hazards: 'Syringe thrusts, spinning lunge, sweeping laser beam, healing flask phases.',
+                    runeNotes: 'Accessible strictly on 5 BC from Astrolab.',
+                    bcNotes: {
+                        0: 'Locked until 5 Boss Stem Cells are active.',
+                        1: 'Locked until 5 Boss Stem Cells are active.',
+                        2: 'Locked until 5 Boss Stem Cells are active.',
+                        3: 'Locked until 5 Boss Stem Cells are active.',
+                        4: 'Locked until 5 Boss Stem Cells are active.',
+                        5: 'Defeat The Collector to complete the true 5 BC ending.'
+                    }
+                }
+            ];
+
+            // Complete Base-Game Transitions
+            const EDGES = [
+                // Stage 1 -> 2
+                { from: 'prisoners_quarters', to: 'promenade', rune: null, bc: 0 },
+                { from: 'prisoners_quarters', to: 'toxic_sewers', rune: 'Vine', bc: 0 },
+
+                // Stage 2 -> 2.5 / 3 / 3.5
+                { from: 'promenade', to: 'prison_depths', rune: 'Spider', bc: 0 },
+                { from: 'promenade', to: 'ramparts', rune: null, bc: 0 },
+                { from: 'promenade', to: 'ossuary', rune: 'Teleportation', bc: 0 },
+
+                { from: 'toxic_sewers', to: 'corrupted_prison', rune: 'Spider', bc: 0 },
+                { from: 'toxic_sewers', to: 'ramparts', rune: null, bc: 0 },
+                { from: 'toxic_sewers', to: 'ancient_sewers', rune: 'Ram', bc: 0 },
+
+                // Stage 2.5 -> 3
+                { from: 'prison_depths', to: 'ossuary', rune: null, bc: 0 },
+                { from: 'prison_depths', to: 'ancient_sewers', rune: null, bc: 1 },
+                { from: 'corrupted_prison', to: 'ancient_sewers', rune: null, bc: 0 },
+
+                // Stage 3 -> 3.5 (Boss 1)
+                { from: 'ramparts', to: 'black_bridge', rune: null, bc: 0 },
+                { from: 'ramparts', to: 'insufferable_crypt', rune: null, bc: 3 },
+                { from: 'ossuary', to: 'black_bridge', rune: null, bc: 0 },
+                { from: 'ancient_sewers', to: 'insufferable_crypt', rune: null, bc: 0 },
+
+                // Stage 3.5 -> 4
+                { from: 'black_bridge', to: 'stilt_village', rune: null, bc: 0 },
+                { from: 'black_bridge', to: 'slumbering_sanctuary', rune: 'Spider', bc: 0 },
+                { from: 'insufferable_crypt', to: 'slumbering_sanctuary', rune: null, bc: 0 },
+                { from: 'insufferable_crypt', to: 'graveyard', rune: 'Spider', bc: 0 },
+
+                // Stage 4 -> 5
+                { from: 'stilt_village', to: 'clock_tower', rune: null, bc: 0 },
+                { from: 'stilt_village', to: 'forgotten_sepulcher', rune: 'Teleportation', bc: 0 },
+                { from: 'slumbering_sanctuary', to: 'clock_tower', rune: null, bc: 0 },
+                { from: 'slumbering_sanctuary', to: 'forgotten_sepulcher', rune: null, bc: 0 },
+                { from: 'graveyard', to: 'forgotten_sepulcher', rune: null, bc: 0 },
+                { from: 'graveyard', to: 'cavern', rune: null, bc: 0, label: 'Key' },
+
+                // Stage 5 -> 5.5 (Boss 2)
+                { from: 'clock_tower', to: 'clock_room', rune: null, bc: 0 },
+                { from: 'forgotten_sepulcher', to: 'clock_room', rune: null, bc: 0 },
+                { from: 'forgotten_sepulcher', to: 'guardians_haven', rune: null, bc: 2 },
+                { from: 'cavern', to: 'guardians_haven', rune: null, bc: 0 },
+
+                // Stage 5.5 -> 6 / 6.5
+                { from: 'clock_room', to: 'high_peak_castle', rune: null, bc: 0 },
+                { from: 'guardians_haven', to: 'high_peak_castle', rune: null, bc: 0 },
+                { from: 'guardians_haven', to: 'throne_room', rune: null, bc: 2 },
+
+                // Stage 6 -> 6.5 -> 5 BC Endgame
+                { from: 'high_peak_castle', to: 'throne_room', rune: null, bc: 0 },
+                { from: 'throne_room', to: 'astrolab', rune: null, bc: 5 },
+                { from: 'astrolab', to: 'observatory', rune: null, bc: 5 }
+            ];
+
+            const ALL_RUNES = ['Normal', 'Vine', 'Teleportation', 'Ram', 'Spider'];
+
+            const state = {
+                bc: 0,
+                selectedRunes: new Set(ALL_RUNES),
+                selectedId: 'prisoners_quarters'
+            };
+
+            const getBiome = (id) => BIOMES.find(b => b.id === id);
+
+            // DOM refs
+            const stageHeadersEl = document.getElementById('stageHeaders');
+            const edgesSvgEl = document.getElementById('edgesSvg');
+            const nodesLayerEl = document.getElementById('nodesLayer');
+            const inspectorBodyEl = document.getElementById('inspectorBody');
+            const mapViewportEl = document.getElementById('mapViewport');
+            const resetSelectionBtn = document.getElementById('resetSelectionBtn');
+
+            function renderStageHeaders() {
+                stageHeadersEl.innerHTML = '';
+                STAGES.forEach(s => {
+                    const div = document.createElement('div');
+                    div.className = 'stage-header';
+                    div.style.left = `${s.x}px`;
+                    div.style.width = `${NODE_W}px`;
+                    div.innerHTML = `
+                        <div class="stage-title">${s.label}</div>
+                        <div class="stage-sub">${s.sub}</div>
+                    `;
+                    stageHeadersEl.appendChild(div);
+                });
+            }
+
+            function renderEdges() {
+                const ns = 'http://www.w3.org/2000/svg';
+                edgesSvgEl.innerHTML = '';
+
+                // Flat Nord arrowhead markers
+                const defs = document.createElementNS(ns, 'defs');
+                const markerPalette = {
+                    default: '#4c566a',
+                    incoming: '#a3be8c',
+                    outgoing: '#88c0d0',
+                    rune: '#81a1c1',
+                    locked: '#d08770'
+                };
+
+                Object.entries(markerPalette).forEach(([key, color]) => {
+                    const marker = document.createElementNS(ns, 'marker');
+                    marker.setAttribute('id', `arrow-${key}`);
+                    marker.setAttribute('viewBox', '0 0 10 10');
+                    marker.setAttribute('refX', '8');
+                    marker.setAttribute('refY', '5');
+                    marker.setAttribute('markerWidth', '5.5');
+                    marker.setAttribute('markerHeight', '5.5');
+                    marker.setAttribute('orient', 'auto-start-reverse');
+                    const p = document.createElementNS(ns, 'path');
+                    p.setAttribute('d', 'M 0 1.5 L 8.5 5 L 0 8.5 z');
+                    p.setAttribute('fill', color);
+                    marker.appendChild(p);
+                    defs.appendChild(marker);
+                });
+                edgesSvgEl.appendChild(defs);
+
+                const sel = state.selectedId;
+                const allRunesActive = state.selectedRunes.size === ALL_RUNES.length;
+                const noRunesActive = state.selectedRunes.size === 0;
+
+                EDGES.forEach(edge => {
+                    const from = getBiome(edge.from);
+                    const to = getBiome(edge.to);
+                    if (!from || !to) return;
+
+                    const x1 = from.x + NODE_W;
+                    const y1 = from.y + NODE_H / 2;
+                    const x2 = to.x;
+                    const y2 = to.y + NODE_H / 2;
+
+                    const span = Math.max(42, (x2 - x1) * 0.46);
+                    const d = `M ${x1} ${y1} C ${x1 + span} ${y1}, ${x2 - span} ${y2}, ${x2} ${y2}`;
+
+                    const isLocked = edge.bc > state.bc;
+                    const isIncoming = sel && edge.to === sel;
+                    const isOutgoing = sel && edge.from === sel;
+                    const edgeRuneKey = edge.rune || 'Normal';
+                    const matchesRune = state.selectedRunes.has(edgeRuneKey);
+
+                    let stroke = '#4c566a';
+                    let strokeWidth = 1.5;
+                    let marker = 'url(#arrow-default)';
+                    let dimmed = false;
+
+                    if (isIncoming) {
+                        stroke = '#a3be8c';
+                        strokeWidth = 2.2;
+                        marker = 'url(#arrow-incoming)';
+                    } else if (isOutgoing) {
+                        stroke = '#88c0d0';
+                        strokeWidth = 2.2;
+                        marker = 'url(#arrow-outgoing)';
+                    } else if (sel) {
+                        dimmed = true;
+                    }
+
+                    if (!allRunesActive) {
+                        if (!noRunesActive && matchesRune) {
+                            dimmed = false;
+                            if (!isIncoming && !isOutgoing) {
+                                stroke = isLocked ? '#d08770' : '#81a1c1';
+                                strokeWidth = 2.2;
+                                marker = isLocked ? 'url(#arrow-locked)' : 'url(#arrow-rune)';
+                            }
+                        } else {
+                            dimmed = true;
+                        }
+                    }
+
+                    if (isLocked && !dimmed) {
+                        stroke = '#d08770';
+                        marker = 'url(#arrow-locked)';
+                    }
+
+                    const path = document.createElementNS(ns, 'path');
+                    path.setAttribute('d', d);
+                    path.setAttribute('stroke', stroke);
+                    path.setAttribute('stroke-width', strokeWidth);
+                    path.setAttribute('marker-end', marker);
+                    path.setAttribute('class', `edge-path${isLocked ? ' edge-locked' : ''}${dimmed ? ' edge-dimmed' : ''}`);
+                    edgesSvgEl.appendChild(path);
+
+                    // Clean inline badge when edge requires Rune, BC door, or Key
+                    if (edge.rune || edge.bc > 0 || edge.label) {
+                        const mx = (x1 + x2) / 2;
+                        const my = (y1 + y2) / 2;
+                        let textLabel = '';
+                        if (edge.bc > 0) textLabel = `${edge.bc} BC`;
+                        else if (edge.label) textLabel = edge.label;
+                        else if (edge.rune) textLabel = edge.rune === 'Teleportation' ? 'Telep.' : edge.rune;
+
+                        const badgeW = Math.max(36, textLabel.length * 6.4 + 12);
+                        const g = document.createElementNS(ns, 'g');
+                        g.setAttribute('class', `edge-badge${dimmed ? ' edge-dimmed' : ''}`);
+
+                        const rect = document.createElementNS(ns, 'rect');
+                        rect.setAttribute('x', mx - badgeW / 2);
+                        rect.setAttribute('y', my - 9);
+                        rect.setAttribute('width', badgeW);
+                        rect.setAttribute('height', 18);
+                        rect.setAttribute('rx', 4);
+                        rect.setAttribute('fill', '#2e3440');
+                        rect.setAttribute('stroke', isLocked ? '#d08770' : '#4c566a');
+                        rect.setAttribute('stroke-width', '1');
+
+                        const txt = document.createElementNS(ns, 'text');
+                        txt.setAttribute('x', mx);
+                        txt.setAttribute('y', my + 3);
+                        txt.setAttribute('text-anchor', 'middle');
+                        txt.setAttribute('font-size', '9.5');
+                        txt.setAttribute('font-weight', '500');
+                        txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+                        txt.setAttribute('fill', isLocked ? '#d08770' : '#d8dee9');
+                        txt.textContent = textLabel;
+
+                        g.appendChild(rect);
+                        g.appendChild(txt);
+                        edgesSvgEl.appendChild(g);
+                    }
+                });
+            }
+
+            function renderNodes() {
+                nodesLayerEl.innerHTML = '';
+                const sel = state.selectedId;
+                const incomingIds = new Set(EDGES.filter(e => e.to === sel).map(e => e.from));
+                const outgoingIds = new Set(EDGES.filter(e => e.from === sel).map(e => e.to));
+
+                const typeLabels = {
+                    standard: 'Standard',
+                    optional: 'Optional',
+                    boss: 'Boss',
+                    endgame: 'Endgame'
+                };
+
+                BIOMES.forEach(b => {
+                    const node = document.createElement('div');
+                    const isSelected = b.id === sel;
+                    const isIncoming = incomingIds.has(b.id);
+                    const isOutgoing = outgoingIds.has(b.id);
+                    const isEndgameLocked = b.type === 'endgame' && state.bc < 5;
+
+                    let classes = `biome-node type-${b.type}`;
+                    if (isSelected) classes += ' selected';
+                    else if (isIncoming) classes += ' incoming';
+                    else if (isOutgoing) classes += ' outgoing';
+                    else if (sel) classes += ' dimmed';
+                    if (isEndgameLocked && !isSelected) classes += ' locked-node';
+
+                    node.className = classes;
+                    node.style.left = `${b.x}px`;
+                    node.style.top = `${b.y}px`;
+                    node.setAttribute('role', 'button');
+                    node.setAttribute('tabindex', '0');
+                    node.setAttribute('aria-label', `${b.name}, ${b.stage}`);
+
+                    node.innerHTML = `
+                        <div class="node-meta">
+                            <span class="node-type-label">${typeLabels[b.type]}</span>
+                            ${b.req ? `<span class="node-req-tag">${b.req}</span>` : ''}
+                        </div>
+                        <div class="node-name">${b.name}</div>
+                    `;
+
+                    node.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        state.selectedId = b.id;
+                        update();
+                    });
+
+                    node.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            state.selectedId = b.id;
+                            update();
+                        }
+                    });
+
+                    nodesLayerEl.appendChild(node);
+                });
+            }
+
+            function renderInspector() {
+                const b = getBiome(state.selectedId);
+                if (!b) {
+                    inspectorBodyEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-title">No biome selected</div>
+                            <p class="body-copy">Click any biome on the map to inspect scroll counts, rune notes, hazards, and clickable incoming or outgoing connections.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const incoming = EDGES.filter(e => e.to === b.id);
+                const outgoing = EDGES.filter(e => e.from === b.id);
+                const typeLabels = {
+                    standard: 'Standard',
+                    optional: 'Optional',
+                    boss: 'Boss',
+                    endgame: 'Endgame'
+                };
+
+                const makeExitBtn = (edge, dir) => {
+                    const targetId = dir === 'in' ? edge.from : edge.to;
+                    const target = getBiome(targetId);
+                    const locked = edge.bc > state.bc;
+                    const parts = [];
+                    if (edge.rune) parts.push(`${edge.rune} Rune`);
+                    if (edge.label) parts.push(`Cavern ${edge.label}`);
+                    if (edge.bc > 0) parts.push(`${edge.bc} BC`);
+                    const reqText = parts.length ? parts.join(' · ') : 'Open';
+
+                    return `
+                        <button class="exit-link${locked ? ' locked' : ''}" data-jump="${targetId}">
+                            <span class="exit-name">${target.name}</span>
+                            <span class="exit-req${locked ? ' locked-text' : ''}">${reqText}</span>
+                        </button>
+                    `;
+                };
+
+                inspectorBodyEl.innerHTML = `
+                    <div class="biome-title-block">
+                        <div class="badge-row">
+                            <span class="badge">${b.stage}</span>
+                            <span class="badge ${b.type}">${typeLabels[b.type]}</span>
+                            ${b.req ? `<span class="badge">${b.req}</span>` : ''}
+                        </div>
+                        <h2 class="biome-heading">${b.name}</h2>
+                    </div>
+
+                    <div class="stat-grid">
+                        <div class="stat-cell">
+                            <div class="stat-label">Power scrolls</div>
+                            <div class="stat-val mono">${b.powerScrolls}</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Dual scrolls</div>
+                            <div class="stat-val mono">${b.dualScrolls}</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Cursed chests</div>
+                            <div class="stat-val">${b.cursedChests}</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-label">Challenge rifts</div>
+                            <div class="stat-val mono">${b.rifts}</div>
+                        </div>
+                    </div>
+
+                    <div class="bc-note-box">
+                        <div class="bc-note-title">${state.bc} BC note</div>
+                        <p class="body-copy">${b.bcNotes[state.bc]}</p>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-heading">Overview</div>
+                        <p class="body-copy">${b.summary}</p>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-heading">Key enemies & hazards</div>
+                        <p class="body-copy">${b.hazards}</p>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-heading">Rune notes</div>
+                        <p class="body-copy">${b.runeNotes}</p>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-heading incoming-title">Incoming (${incoming.length})</div>
+                        <div class="exit-list">
+                            ${incoming.length ? incoming.map(e => makeExitBtn(e, 'in')).join('') : '<div class="body-copy" style="color: var(--text-muted);">Starting biome of every run.</div>'}
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-heading outgoing-title">Outgoing (${outgoing.length})</div>
+                        <div class="exit-list">
+                            ${outgoing.length ? outgoing.map(e => makeExitBtn(e, 'out')).join('') : '<div class="body-copy" style="color: var(--text-muted);">True 5 BC finale.</div>'}
+                        </div>
+                    </div>
+                `;
+
+                inspectorBodyEl.querySelectorAll('.exit-link').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.selectedId = btn.dataset.jump;
+                        update();
+                    });
+                });
+            }
+
+            function update() {
+                renderEdges();
+                renderNodes();
+                renderInspector();
+            }
+
+            // Events: Boss Cell difficulty buttons
+            document.querySelectorAll('.bc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.bc = Number(btn.dataset.bc);
+                    document.querySelectorAll('.bc-btn').forEach(b => b.classList.toggle('active', b === btn));
+                    update();
+                });
+            });
+
+            // Events: Rune multi-select toggle buttons
+            function syncRuneButtons() {
+                const allBtn = document.querySelector('.rune-all-btn');
+                const allActive = state.selectedRunes.size === ALL_RUNES.length;
+                if (allBtn) {
+                    allBtn.classList.toggle('active', allActive);
+                    allBtn.setAttribute('aria-pressed', String(allActive));
+                }
+                document.querySelectorAll('.rune-btn').forEach(btn => {
+                    const isActive = state.selectedRunes.has(btn.dataset.rune);
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
+            }
+
+            const runeAllBtn = document.querySelector('.rune-all-btn');
+            if (runeAllBtn) {
+                runeAllBtn.addEventListener('click', () => {
+                    if (state.selectedRunes.size === ALL_RUNES.length) {
+                        state.selectedRunes.clear();
+                    } else {
+                        state.selectedRunes = new Set(ALL_RUNES);
+                    }
+                    syncRuneButtons();
+                    update();
+                });
+            }
+
+            document.querySelectorAll('.rune-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rune = btn.dataset.rune;
+                    if (state.selectedRunes.has(rune)) {
+                        state.selectedRunes.delete(rune);
+                    } else {
+                        state.selectedRunes.add(rune);
+                    }
+                    syncRuneButtons();
+                    update();
+                });
+            });
+
+            // Events: Reset selection
+            resetSelectionBtn.addEventListener('click', () => {
+                state.selectedId = null;
+                update();
+            });
+
+            mapViewportEl.addEventListener('click', (e) => {
+                if (e.target === mapViewportEl || e.target.id === 'graphStage' || e.target.id === 'nodesLayer') {
+                    state.selectedId = null;
+                    update();
+                }
+            });
+
+            // Initialize
+            renderStageHeaders();
+            update();
+        })();
+    </script>
+</body>
+</html>
