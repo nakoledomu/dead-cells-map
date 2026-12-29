@@ -1,1 +1,1 @@
-# nakoledomu.github.io-dead-cells-map
+# Dead Cells Map
